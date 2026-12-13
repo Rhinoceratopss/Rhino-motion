@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+/* Fontes: escolha pelo estilo pedido (npm i @fontsource/<fonte>) e aponte aqui. */
+/* @font-face{font-family:T;src:url(node_modules/@fontsource/<fonte>/files/<arquivo>.woff2)} */
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ---------- contrato ----------
+// window.TOTAL = duração em segundos; window.renderFrame(t) desenha o quadro do instante t.
+// Tudo depende só de t: nada de Math.random() solto nem de relógio real.
+const W = 1080, H = 1920, CX = W / 2, CY = H / 2;
+const BPM = 120, BEAT = 60 / BPM;          // da análise da música
+const cv = document.getElementById('c'), x = cv.getContext('2d');
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, p) => a + (b - a) * p;
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };  // aleatório determinístico
+// curvas: copie de base/easing.md as que o vídeo usar
+const prog = (t, t0, dur, ease) => ease(cl((t - t0) / dur));
+
+// ---------- cenas (duração em batidas) ----------
+const PLAN = [ // [batidas, função]
+  [4, s1], [4, s2],
+];
+function s1(t, lt) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); /* desenhe a cena 1 com lt = tempo local */ }
+function s2(t, lt) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); /* cena 2 */ }
+
+const STARTS = []; { let a = 0; for (const [b] of PLAN) { STARTS.push(a * BEAT); a += b; } }
+window.TOTAL = PLAN.reduce((s, p) => s + p[0], 0) * BEAT;
+window.renderFrame = function (t) { let k = PLAN.length - 1; while (k > 0 && t < STARTS[k]) k--; PLAN[k][1](t, t - STARTS[k]); };
+</script></body></html>
